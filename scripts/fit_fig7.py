@@ -511,6 +511,8 @@ def make_figure(
     output: Path,
     layout: str = "line",
     same_step_reference: Path | None = None,
+    show_fits: bool = True,
+    panel_label: str | None = None,
 ) -> None:
     apply_paper_style()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -564,6 +566,8 @@ def make_figure(
                 label=labels[series] if index == 0 else None,
                 zorder=4,
             )
+        if not show_fits:
+            continue
         fit = internals["fits"][(series, primary)]
         model = internals["models"][primary]
         boot = internals["bootstrap"][(series, primary)]
@@ -586,6 +590,9 @@ def make_figure(
     # y range follows the data (the post-2026-10-26 state swings over ~0.15).
     add_trotter_regions(ax, left=-0.10)
     ax.legend(ncol=2, fontsize=8, loc="lower left")
+    if panel_label:
+        ax.set_title(panel_label, fontsize=11)
+        ax.set_ylim(0.215, 0.535)
     fig.tight_layout()
     fig.savefig(output, bbox_inches="tight")
     plt.close(fig)
