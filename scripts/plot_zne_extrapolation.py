@@ -3,7 +3,8 @@
 
 Rows: without / with knitting.  Columns: t = 1.0, 1.2, 1.4, 1.6.  Each panel plots the
 readout-corrected, Gauss-law post-selected <N_f> against the noise scale (1, 1.5, 2), the
-least-squares line through them extended to zero noise (star, exact delta-method error), and
+least-squares line through them extended to zero noise (star; inner bar exact delta-method shot error, outer faint bar adds the
+extrapolation-model spread), and
 the noiseless same-step value (green x, drawn slightly right of 0).  For the un-knitted
 circuits the values measured at scales 0.25, 0.5, 0.75 are shown as open circles; they are
 not used in the fit and test how well the line predicts lower noise.
@@ -31,6 +32,7 @@ ROWS = (("direct", "without knitting"), ("knitted", "with knitting"))
 def main():
     z = json.load(open(ROOT / "data/zne_scale_points.json"))
     L = json.load(open(ROOT / "data/zne_L3_exact.json"))
+    SY = json.load(open(ROOT / "data/zne_systematics.json"))
     low = json.load(open(ROOT / "scripts/zne_review/lowscale_direct.json"))      # un-knitted, scales 0.25-2
     t = np.array(z["t"]); x = np.array(z["scales"])
     same = np.load(ROOT / "mass_scan_plot_data/ferm_num_m1p125_trot.npy")[1:9]
@@ -52,6 +54,8 @@ def main():
             for ci in range(3):
                 ax.errorbar(x[ci], y[i, ci], yerr=s[i, ci], fmt=MARKERS[ci], ms=5, color=SHADES[key][ci],
                             mec="white", mew=0.4, capsize=1.5, lw=0.8, zorder=3)
+            ax.errorbar(0, yl[i], yerr=np.hypot(sl[i], SY[key]["sys_model"][i]), fmt="none", ecolor=ZNE[key],
+                        alpha=0.45, capsize=0, lw=2.4, zorder=3.5)
             ax.errorbar(0, yl[i], yerr=sl[i], fmt="*", ms=10, color=ZNE[key], mec=BLACK, mew=0.5,
                         ecolor=ZNE[key], capsize=2, lw=1.0, zorder=4)
             ax.plot(0.06, same[i], "x", ms=7, mew=1.8, color=SAME_STEP_COLOR, zorder=5)
@@ -63,6 +67,9 @@ def main():
                 ax.set_xlabel("noise scale")
             if c == 0:
                 ax.set_ylabel(f"{name}\n" + r"$\langle N_f\rangle$", fontsize=9)
+    for c, i in enumerate(cols):            # make room below for the outer error bars
+        low = min(np.array(L["L3"][k])[i] - np.hypot(np.array(L["L3"][k + "_err"])[i], SY[k]["sys_model"][i]) for k in ("direct", "knitted"))
+        lo, hi = axes[0, c].get_ylim(); axes[0, c].set_ylim(min(lo, low - 0.004), hi)
     handles = [Line2D([], [], color=BLACK, lw=1.1, label="least-squares line through scales 1, 1.5, 2"),
                Line2D([], [], ls="", marker="*", ms=9, color="#777777", mec=BLACK, mew=0.5, label="extrapolated to zero noise"),
                Line2D([], [], ls="", marker="o", ms=5, mfc="white", mec="#777777", mew=1.0, label="scales 0.25, 0.5, 0.75 (not fitted)"),

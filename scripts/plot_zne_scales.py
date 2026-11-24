@@ -6,7 +6,9 @@ scale 1, 1.5, 2 (shapes o, ^, D; colour darkens with noise), a thin line through
 extended to zero noise, and the linearly extrapolated value (star).  Noiseless curves
 as in Fig. 9.  Stars: least-squares line through scales 1, 1.5, 2 extrapolated to 0. Values and exact
 (delta-method) shot errors from data/zne_L3_exact.json (zne_review/export_L3.py);
-knitted errors for 4 x 16384 shots per term.
+knitted errors for 4 x 16384 shots per term.  Outer (faint, thick) bars add the
+extrapolation-model spread (data/zne_systematics.json).  Dash-dotted: Eq. (trunc_fit) fitted to the
+stars with the cosine-shape uncertainty SMOD added to every point.
 Reads data/zne_scale_points.json, writes paper/figures/fermion_number_zne_scales.pdf.
 """
 import json
@@ -28,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Okabe-Ito hues: blue (#0072B2) without knitting, vermillion (#D55E00) with knitting.
 # Each is lightened / darkened for noise x1 / x1.5 / x2; the zero-noise star uses the base hue.
 SHADES = {"direct": ("#80B9D9", "#0072B2", "#003A5C"), "knitted": ("#EAAF80", "#D55E00", "#6E3000")}
+SMOD = 0.0107   # rms miss of a single cosine on the noiseless same-step series
 ZNE = {"direct": "#0072B2", "knitted": "#D55E00"}
 SAME_STEP_COLOR = "#009E73"                        # Okabe-Ito bluish green
 MARKERS = ("o", "^", "D")
@@ -37,6 +40,7 @@ TITLES = {"direct": "(b) without knitting, noise-scaled", "knitted": "(c) with k
 def main():
     z = json.load(open(ROOT / "data/zne_scale_points.json"))
     L = json.load(open(ROOT / "data/zne_L3_exact.json"))
+    SY = json.load(open(ROOT / "data/zne_systematics.json"))
     t = np.array(z["t"]); scales = np.array(z["scales"])
     T = np.round(np.arange(9) * 0.2, 10)
     same = np.load(ROOT / "mass_scan_plot_data/ferm_num_m1p125_trot.npy")[:9]
@@ -55,8 +59,25 @@ def main():
         for ci in range(3):
             ax.errorbar(t, y[:, ci], yerr=s[:, ci], fmt=MARKERS[ci], ms=4.2,
                         color=SHADES[key][ci], mec="white", mew=0.4, capsize=1.5, lw=0.8, zorder=3)
+        tot = np.hypot(s0, np.array(SY[key]["sys_model"]))       # outer bar: shot + extrapolation model
+        ax.errorbar(t, y0, yerr=tot, fmt="none", ecolor=ZNE[key], alpha=0.45, capsize=0, lw=2.2, zorder=3.5)
         ax.errorbar(t, y0, yerr=s0, fmt="*", ms=8, color=ZNE[key], mec=BLACK, mew=0.5,
                     capsize=2, lw=0.8, zorder=4)
+        # plain cosine fit to the zero-noise points, with the cosine-shape uncertainty on every point
+        ty = np.r_[0.0, t]; yy = np.r_[same[0], y0]; ss = np.sqrt(np.r_[1e-3, s0] ** 2 + np.r_[0, np.full(8, SMOD)] ** 2)
+        cosf = lambda tt, A, C, D: A * np.cos(C * tt) + D
+        p, _ = curve_fit(cosf, ty, yy, p0=[-0.1, 2.3, 0.45], sigma=ss, absolute_sigma=True, maxfev=20000)
+        rng = np.random.default_rng(5); dense = np.linspace(0, 1.6, 300); curves = []
+        for _ in range(800):
+            yb = yy + rng.normal(0, ss)
+            try:
+                curves.append(cosf(dense, *curve_fit(cosf, ty, yb, p0=p, sigma=ss, absolute_sigma=True, maxfev=20000)[0]))
+            except RuntimeError:
+                pass
+        lo, hi = np.percentile(curves, [16, 84], axis=0)
+        ax.fill_between(dense, lo, hi, color=ZNE[key], alpha=0.13, lw=0, zorder=1)
+        ax.plot(dense, cosf(dense, *p), color=ZNE[key], lw=1.3, ls="-.", alpha=0.85, zorder=1)
+        ax.text(0.97, 0.03, f"$C={p[1]:.2f}$", transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5)
         ax.errorbar([0], [same[0]], fmt="*", ms=8, color=ZNE[key], mec=BLACK, mew=0.5, zorder=4)
         finish_axes(ax, xlabel=r"$t$", ylabel=r"$\langle N_f\rangle$" if key == "direct" else "")
         add_trotter_regions(ax, left=-0.10)
@@ -70,8 +91,9 @@ def main():
                            label=f"{name}, noise $\\times{scales[ci]:g}$") for ci in range(3)]
         handles.append(Line2D([], [], ls="", marker="*", ms=8, color=ZNE[key], mec=BLACK, mew=0.5,
                               label=f"{name}, zero noise"))
-    fig.legend(handles=handles, ncol=5, fontsize=6.8, loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False)
-    fig.tight_layout(rect=(0, 0, 1, 0.88))
+        handles.append(Line2D([], [], color=ZNE[key], lw=1.3, ls="-.", label=f"{name}, cosine fit"))
+    fig.legend(handles=handles, ncol=4, fontsize=6.6, loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.85))
     out = ROOT / "paper/figures/fermion_number_zne_scales.pdf"
     fig.savefig(out, bbox_inches="tight")
     fig.savefig(out.with_suffix(".png"), bbox_inches="tight", dpi=170)
