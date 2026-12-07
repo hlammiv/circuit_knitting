@@ -71,9 +71,9 @@ def make_figure(data_dir: Path, output: Path) -> None:
     t = np.arange(33, dtype=float) * 0.2
     dense_t = np.linspace(t[0], t[-1], 600)
     series = (
-        ("m1p0_e0p005", r"$m=1$", BLUE),
-        ("m1p125_e0p005", r"$m=1.125$", ORANGE),
-        ("m1p25_e0p005", r"$m=1.25$", GREEN),
+        ("m1p0_e0p005", r"$m_0=1$", BLUE),
+        ("m1p125_e0p005", r"$m_0=1.125$", ORANGE),
+        ("m1p25_e0p005", r"$m_0=1.25$", GREEN),
     )
     fig, ax = plt.subplots(figsize=FIGSIZE)
     for (stem, label, color), marker in zip(series, SERIES_MARKERS):

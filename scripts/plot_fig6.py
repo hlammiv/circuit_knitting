@@ -99,7 +99,7 @@ def make_figure(data_dir: Path, output: Path) -> None:
     )
     # y range follows the data (the post-2026-10-26 state swings over ~0.15).
     add_trotter_regions(ax, label_y=0.98)
-    add_parameter_box(ax, r"$m=1.125$", y=0.87)
+    add_parameter_box(ax, r"$m_0=1.125$", y=0.87)
     ax.legend(loc="lower left")
     fig.tight_layout()
     output.parent.mkdir(parents=True, exist_ok=True)
