@@ -773,7 +773,7 @@ transpiled circuits.  The $N_{\mathrm{CNOT}}$ columns are the compiled CNOT
 counts of the circuits that were run: both the direct circuit and every
 knitted term are transpiled at optimization level three with the twelve
 circuit qubits pinned to the same straight line of \texttt{FakeWashingtonV2}
-(Sec.~\ref{sec:numresults}).  The direct range spans the ten transpiler seeds
+(Sec.~\ref{sec:resource_estimation}).  The direct range spans the ten transpiler seeds
 of the un-knitted replicas; the knitted range spans all $6^k$ decomposition
 terms, which share one transpiler seed.  The $t=0$ circuit contains only the
 two state-preparation CNOTs.  Uncertainties are the one-standard-deviation
