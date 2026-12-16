@@ -2,25 +2,24 @@
 \begin{table}[t!]
 \centering
 \small
-\begin{tabular}{c|c|c|c|c|c|c|c}\hline\hline
+\begin{tabular}{c|c|c|c|c|c}\hline\hline
 \multirow{2}{*}{$t$} & \multirow{2}{*}{$N_t$} & \multirow{2}{*}{$k$}
 & terms
-& \multicolumn{2}{c|}{$N_{\mathrm{CNOT}}$}
-& \multicolumn{2}{c}{$\langle N_f\rangle$} \\ \cline{5-8}
-& & & $(6^k)$ & no knit & knit & no knit & knit \\ \hline
-$0.0$ & 0 & 0 & 1 & $2$ & $2$ & $0.508(5)$ & $0.507(5)$ \\ \hline
-$0.2$ & \multirow{4}{*}{1} & \multirow{4}{*}{2} & \multirow{4}{*}{36} & \multirow{4}{*}{$57$} & \multirow{4}{*}{$30\text{--}33$} & $0.519(5)$ & $0.511(6)$ \\
-$0.4$ &  &  &  &  &  & $0.548(5)$ & $0.546(6)$ \\
-$0.6$ &  &  &  &  &  & $0.588(4)$ & $0.584(6)$ \\
-$0.8$ &  &  &  &  &  & $0.628(6)$ & $0.630(9)$ \\ \hline
-$1.0$ & \multirow{4}{*}{2} & \multirow{4}{*}{4} & \multirow{4}{*}{1{,}296} & \multirow{4}{*}{$137\text{--}143$} & \multirow{4}{*}{$58\text{--}63$} & $0.59(1)$ & $0.616(7)$ \\
-$1.2$ &  &  &  &  &  & $0.599(6)$ & $0.64(1)$ \\
-$1.4$ &  &  &  &  &  & $0.603(8)$ & $0.641(11)$ \\
-$1.6$ &  &  &  &  &  & $0.597(6)$ & $0.633(9)$ \\
+& \multicolumn{2}{c}{$N_{\mathrm{CNOT}}$} \\ \cline{5-6}
+& & & $(6^k)$ & no knit & knit \\ \hline
+$0.0$ & 0 & 0 & 1 & $2$ & $2$ \\ \hline
+$0.2$ & \multirow{4}{*}{1} & \multirow{4}{*}{2} & \multirow{4}{*}{36} & \multirow{4}{*}{$57$} & \multirow{4}{*}{$30\text{--}33$} \\
+$0.4$ &  &  &  &  &  \\
+$0.6$ &  &  &  &  &  \\
+$0.8$ &  &  &  &  &  \\ \hline
+$1.0$ & \multirow{4}{*}{2} & \multirow{4}{*}{4} & \multirow{4}{*}{1{,}296} & \multirow{4}{*}{$137\text{--}143$} & \multirow{4}{*}{$58\text{--}63$} \\
+$1.2$ &  &  &  &  &  \\
+$1.4$ &  &  &  &  &  \\
+$1.6$ &  &  &  &  &  \\
 \hline\hline
 \end{tabular}
-\caption{Noisy data plotted in Fig.~\ref{fig:knitting-time-evolution} and the
-associated sampling cost.  Each direct circuit and each knitted decomposition
+\caption{Circuit sizes and sampling cost of the noisy simulations in
+Fig.~\ref{fig:knitting-time-evolution}.  Each direct circuit and each knitted decomposition
 term used $2^{14}=16{,}384$ shots for each of ten independent seeds.  The
 aggregate count for each knitted data point is therefore
 $N_{\mathrm{shots}}=(6^k)\mathbin{\times}10\mathbin{\times}2^{14}$; each
@@ -33,7 +32,7 @@ circuit qubits pinned to the same straight line of \texttt{FakeWashingtonV2}
 (Sec.~\ref{sec:resource_estimation}).  The direct range spans the ten transpiler seeds
 of the un-knitted replicas; the knitted range spans all $6^k$ decomposition
 terms, which share one transpiler seed.  The $t=0$ circuit contains only the
-two state-preparation CNOTs.  Uncertainties are the one-standard-deviation
-resampling uncertainties used in Fig.~\ref{fig:knitting-time-evolution}.}
+two state-preparation CNOTs.  The values of $\langle N_f\rangle$ are listed
+in Table~\ref{tab:fig7-fits}.}
 \label{tab:fig7-data}
 \end{table}

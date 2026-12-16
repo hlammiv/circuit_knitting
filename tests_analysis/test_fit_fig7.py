@@ -10,6 +10,7 @@ from scripts.fit_fig7 import (
     models_for_spacing,
     save_analysis_cache,
     truncated_cosine,
+    _data_block,
     write_data_table,
 )
 
@@ -91,4 +92,11 @@ def test_data_table_records_knitting_costs(tmp_path) -> None:
     assert r"\multirow{4}{*}{1{,}296}" in table
     assert r"N_{\mathrm{shots}}=(6^k)\mathbin{\times}10\mathbin{\times}2^{14}" in table
     assert r"\begin{table}[t!]" in table
-    assert r"$0.500(6)$" in table
+    assert r"\langle N_f\rangle" not in table.split(r"\caption")[0]
+    assert r"$0.500(6)$" not in table
+
+    block = _data_block(data, np.full_like(t, 0.6), np.full_like(t, 0.0005))
+    assert r"$0.500(6)$" in block
+    assert r"$0.510(10)$" in block or r"$0.51(1)$" in block
+    assert r"$0.6000(5)$" in block
+    assert block.count(r"\\") == 2 + len(t)
