@@ -19,21 +19,16 @@ $1.4$ &  &  &  &  &  \\
 $1.6$ &  &  &  &  &  \\
 \hline\hline
 \end{tabular}
-\caption{\new{Circuit sizes and sampling cost of the noisy simulations in
-Fig.~\ref{fig:knitting-time-evolution}.}  Each direct circuit and each knitted decomposition
-term used $2^{14}=16{,}384$ shots for each of ten independent seeds.  The
-aggregate count for each knitted data point is therefore
-$N_{\mathrm{shots}}=(6^k)\mathbin{\times}10\mathbin{\times}2^{14}$; each
-no-knit point has $N_{\mathrm{shots}}=10\mathbin{\times}2^{14}$.  Here
-$k$ counts only the CNOTs replaced by circuit cuts, not all CNOTs in the
-transpiled circuits.  The $N_{\mathrm{CNOT}}$ columns are the compiled CNOT
-counts of the circuits that were run: both the direct circuit and every
-knitted term are transpiled at optimization level three with the twelve
-circuit qubits pinned to the same straight line of \texttt{FakeWashingtonV2}
-(Sec.~\ref{sec:resource_estimation}).  The direct range spans the ten transpiler seeds
-of the un-knitted replicas; the knitted range spans all $6^k$ decomposition
-terms, which share one transpiler seed.  The $t=0$ circuit contains only the
-two state-preparation CNOTs.  \new{The values of $\langle N_f\rangle$ are listed
-in Table~\ref{tab:fig7-fits}.}}
+\caption{Circuit sizes of the Trotter evolution steps of Sec.~\ref{sec:trotterization}.
+At each time point, \new{the} $10$ unknitted circuits and \new{the $6^{k}$} knitted subcircuits
+are transpiled at optimization level three with the twelve circuit qubits pinned to the same
+straight line of \texttt{FakeWashingtonV2}.  The unknitted circuits use $10$ independent
+transpilation seeds\new{; the $6^{k}$ knitted subcircuits share one transpilation seed, which is
+also the same for all $10$ knitted runs, so each subcircuit is compiled once}.  \new{The
+$N_{\rm CNOT}$ columns give the range of compiled CNOT counts at each Trotter step.  Here} $k$
+counts only the CNOTs replaced by cuts in the logical circuits, not the CNOTs in the transpiled
+circuits, \new{and} the $t=0$ circuit contains only the two state-preparation CNOTs.  \new{The shot
+counts are given in Sec.~\ref{sec:noisy_simulation} and the values of $\langle N_f\rangle$ in
+Table~\ref{tab:fig7-values}.}}
 \label{tab:fig7-data}
 \end{table}

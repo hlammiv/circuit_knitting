@@ -53,7 +53,7 @@ def main():
                 lx = np.array(low["scales"][:3]); ly = to_paper(np.array(low["y"])[i, :3])
                 ax.plot(lx, ly, "o", ms=4.5, mfc="white", mec=ZNE[key], mew=1.0, zorder=3)
             for ci in range(3):
-                ax.errorbar(x[ci], y[i, ci], yerr=s[i, ci], fmt=MARKERS[ci], ms=5, color=SHADES[key][ci],
+                ax.errorbar(x[ci], y[i, ci], yerr=s[i, ci], fmt=MARKERS[key][ci], ms=5, color=SHADES[key][ci],
                             mec="white", mew=0.4, capsize=1.5, lw=0.8, zorder=3)
             ax.errorbar(0, yl[i], yerr=np.hypot(sl[i], SY[key]["sys_model"][i]), fmt="none", ecolor=ZNE[key],
                         alpha=0.45, capsize=0, lw=2.4, zorder=3.5)

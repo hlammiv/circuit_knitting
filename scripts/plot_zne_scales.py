@@ -29,13 +29,14 @@ from nf_convention import to_paper  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 # Okabe-Ito hues: blue (#0072B2) without knitting, vermillion (#D55E00) with knitting.
-# Each is lightened / darkened for noise x1 / x1.5 / x2; the zero-noise star uses the base hue.
-SHADES = {"direct": ("#80B9D9", "#0072B2", "#003A5C"), "knitted": ("#EAAF80", "#D55E00", "#6E3000")}
+# Noise x1 uses the base hue and the Fig. 7 marker of each series; x1.5 and x2 darken it.
+# The zero-noise star uses the base hue.
+SHADES = {"direct": ("#0072B2", "#004C78", "#00283F"), "knitted": ("#D55E00", "#8F3F00", "#4F2300")}
 SMOD = 0.0107   # rms miss of a single cosine on the noiseless same-step series
 ZNE = {"direct": "#0072B2", "knitted": "#D55E00"}
 SAME_STEP_COLOR = "#009E73"                        # Okabe-Ito bluish green
-MARKERS = ("o", "^", "D")
-TITLES = {"direct": "(b) without knitting, noise-scaled", "knitted": "(c) with knitting, noise-scaled"}
+MARKERS = {"direct": ("o", "^", "D"), "knitted": ("s", "^", "D")}
+TITLES = {"direct": "(a) without knitting", "knitted": "(b) with knitting"}
 
 
 def main():
@@ -58,7 +59,7 @@ def main():
             xs = np.full(4, ti)                               # all at the same time
             ax.plot(xs, [y0[i], *y[i]], color="#999999", lw=0.6, alpha=0.6, zorder=2)
         for ci in range(3):
-            ax.errorbar(t, y[:, ci], yerr=s[:, ci], fmt=MARKERS[ci], ms=4.2,
+            ax.errorbar(t, y[:, ci], yerr=s[:, ci], fmt=MARKERS[key][ci], ms=4.2,
                         color=SHADES[key][ci], mec="white", mew=0.4, capsize=1.5, lw=0.8, zorder=3)
         tot = np.hypot(s0, np.array(SY[key]["sys_model"]))       # outer bar: shot + extrapolation model
         ax.errorbar(t, y0, yerr=tot, fmt="none", ecolor=ZNE[key], alpha=0.45, capsize=0, lw=2.2, zorder=3.5)
@@ -84,16 +85,19 @@ def main():
         add_trotter_regions(ax, left=-0.10)
         ax.set_title(TITLES[key], fontsize=10)
         ax.set_ylim(0.48, 0.80)
-    handles = [Line2D([], [], color=BLACK, lw=1.4, label=r"noiseless, $\epsilon=0.05$"),
-               Line2D([], [], ls="", marker="x", ms=6, mew=1.6, color=SAME_STEP_COLOR, label="noiseless, same Trotter steps")]
-    for key, name in (("direct", "without"), ("knitted", "with")):
-        handles += [Line2D([], [], ls="", marker=MARKERS[ci], ms=5, color=SHADES[key][ci], mec="white",
-                           label=f"{name}, noise $\\times{scales[ci]:g}$") for ci in range(3)]
-        handles.append(Line2D([], [], ls="", marker="*", ms=8, color=ZNE[key], mec=BLACK, mew=0.5,
-                              label=f"{name}, zero noise"))
-        handles.append(Line2D([], [], color=ZNE[key], lw=1.3, ls="-.", label=f"{name}, cosine fit"))
+    names = {"direct": "without", "knitted": "with"}
+    # Rows: the curves; then each series from the largest noise down to zero noise.
+    rows = [[Line2D([], [], color=BLACK, lw=1.4, label=r"noiseless, $\epsilon=0.05$"),
+             Line2D([], [], ls="", marker="x", ms=6, mew=1.6, color=SAME_STEP_COLOR, label="noiseless, same Trotter steps")]
+            + [Line2D([], [], color=ZNE[key], lw=1.3, ls="-.", label=f"{names[key]}, cosine fit") for key in names]]
+    for key in names:
+        rows.append([Line2D([], [], ls="", marker=MARKERS[key][ci], ms=5, color=SHADES[key][ci], mec="white",
+                            label=f"{names[key]}, noise $\\times{scales[ci]:g}$") for ci in (2, 1, 0)]
+                    + [Line2D([], [], ls="", marker="*", ms=8, color=ZNE[key], mec=BLACK, mew=0.5,
+                              label=f"{names[key]}, zero noise")])
+    handles = [row[col] for col in range(4) for row in rows]   # matplotlib fills legend columns first
     fig.legend(handles=handles, ncol=4, fontsize=6.6, loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False)
-    fig.tight_layout(rect=(0, 0, 1, 0.85))
+    fig.tight_layout(rect=(0, 0, 1, 0.90))
     out = ROOT / "paper/figures/fermion_number_zne_scales.pdf"
     fig.savefig(out, bbox_inches="tight")
     fig.savefig(out.with_suffix(".png"), bbox_inches="tight", dpi=170)
