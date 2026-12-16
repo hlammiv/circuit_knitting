@@ -29,6 +29,7 @@ from scipy.optimize import curve_fit
 from scipy.stats import chi2 as chi2_distribution
 
 try:
+    from .nf_convention import to_paper
     from .paper_figure_style import (
         BLACK,
         BLUE,
@@ -40,6 +41,7 @@ try:
         finish_axes,
     )
 except ImportError:  # Direct execution: python scripts/fit_fig7.py
+    from nf_convention import to_paper
     from paper_figure_style import (
         BLACK,
         BLUE,
@@ -266,6 +268,8 @@ def load_data(data_dir: Path, layout: str = "line") -> dict[str, np.ndarray]:
         "knitted_sigma": f"knitted_noisy_resampled_bootstrap_error{knitted_suffix}.npy",
     }
     result = {key: np.asarray(np.load(data_dir / filename), dtype=float) for key, filename in names.items()}
+    for key in ("exact", "no_knit", "knitted"):   # stored P(qubit=1) -> paper N_f (nf_convention.py)
+        result[key] = to_paper(result[key])
     n = len(result["no_knit"])
     result["t"] = np.linspace(0.0, 0.2 * (n - 1), n)
     result["exact"] = result["exact"][:n]
@@ -498,7 +502,7 @@ def _raw_samples(data_dir: Path, filename: str) -> list[tuple[np.ndarray, np.nda
     samples = []
     for value in payload.values():
         samples.append(
-            (np.asarray(value["fermion_number"], dtype=float), np.asarray(value["bootstrap_error"], dtype=float))
+            (to_paper(value["fermion_number"]), np.asarray(value["bootstrap_error"], dtype=float))
         )
     return samples
 
@@ -534,7 +538,7 @@ def make_figure(
         label=r"noiseless, $\epsilon=0.05$",
     )
     if same_step_reference is not None and same_step_reference.exists():
-        same_step = np.asarray(np.load(same_step_reference), dtype=float)[: len(t)]
+        same_step = to_paper(np.load(same_step_reference))[: len(t)]
         ax.plot(
             t,
             same_step,
@@ -589,10 +593,10 @@ def make_figure(
     )
     # y range follows the data (the post-2026-10-26 state swings over ~0.15).
     add_trotter_regions(ax, left=-0.10)
-    ax.legend(ncol=2, fontsize=8, loc="lower left")
+    ax.legend(ncol=2, fontsize=8, loc="lower right")
     if panel_label:
         ax.set_title(panel_label, fontsize=11)
-        ax.set_ylim(0.215, 0.535)
+        ax.set_ylim(0.465, 0.785)
     fig.tight_layout()
     fig.savefig(output, bbox_inches="tight")
     plt.close(fig)

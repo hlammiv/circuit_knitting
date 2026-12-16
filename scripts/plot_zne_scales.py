@@ -25,6 +25,7 @@ from scipy.optimize import curve_fit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paper_figure_style import BLACK, add_trotter_regions, apply_paper_style, finish_axes  # noqa: E402
 from fit_fig7 import DEFAULT_DATA, load_data  # noqa: E402
+from nf_convention import to_paper  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 # Okabe-Ito hues: blue (#0072B2) without knitting, vermillion (#D55E00) with knitting.
@@ -43,16 +44,16 @@ def main():
     SY = json.load(open(ROOT / "data/zne_systematics.json"))
     t = np.array(z["t"]); scales = np.array(z["scales"])
     T = np.round(np.arange(9) * 0.2, 10)
-    same = np.load(ROOT / "mass_scan_plot_data/ferm_num_m1p125_trot.npy")[:9]
+    same = to_paper(np.load(ROOT / "mass_scan_plot_data/ferm_num_m1p125_trot.npy")[:9])
     fine = load_data(DEFAULT_DATA, "line")["exact"]
     apply_paper_style()
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.2), sharey=True)
     for ax, key in zip(axes, ("direct", "knitted")):
-        y = np.array([e[key] for e in (L["scale1"], L["scale1.5"], L["scale2"])]).T
+        y = to_paper(np.array([e[key] for e in (L["scale1"], L["scale1.5"], L["scale2"])]).T)
         s = np.array([e[key + "_err"] for e in (L["scale1"], L["scale1.5"], L["scale2"])]).T
         ax.plot(T, fine, color=BLACK, lw=1.4)
         ax.plot(T, same, ls="", marker="x", ms=6, mew=1.6, color=SAME_STEP_COLOR, zorder=5)
-        y0, s0 = np.array(L["L3"][key]), np.array(L["L3"][key + "_err"])   # least-squares line through 1, 1.5, 2
+        y0, s0 = to_paper(L["L3"][key]), np.array(L["L3"][key + "_err"])   # least-squares line through 1, 1.5, 2
         for i, ti in enumerate(t):                         # line from scale 2 down to scale 0
             xs = np.full(4, ti)                               # all at the same time
             ax.plot(xs, [y0[i], *y[i]], color="#999999", lw=0.6, alpha=0.6, zorder=2)
@@ -66,7 +67,7 @@ def main():
         # plain cosine fit to the zero-noise points, with the cosine-shape uncertainty on every point
         ty = np.r_[0.0, t]; yy = np.r_[same[0], y0]; ss = np.sqrt(np.r_[1e-3, s0] ** 2 + np.r_[0, np.full(8, SMOD)] ** 2)
         cosf = lambda tt, A, C, D: A * np.cos(C * tt) + D
-        p, _ = curve_fit(cosf, ty, yy, p0=[-0.1, 2.3, 0.45], sigma=ss, absolute_sigma=True, maxfev=20000)
+        p, _ = curve_fit(cosf, ty, yy, p0=[0.1, 2.3, 0.55], sigma=ss, absolute_sigma=True, maxfev=20000)
         rng = np.random.default_rng(5); dense = np.linspace(0, 1.6, 300); curves = []
         for _ in range(800):
             yb = yy + rng.normal(0, ss)
@@ -81,9 +82,8 @@ def main():
         ax.errorbar([0], [same[0]], fmt="*", ms=8, color=ZNE[key], mec=BLACK, mew=0.5, zorder=4)
         finish_axes(ax, xlabel=r"$t$", ylabel=r"$\langle N_f\rangle$" if key == "direct" else "")
         add_trotter_regions(ax, left=-0.10)
-        ax.set_ylim(0.215, 0.535)
         ax.set_title(TITLES[key], fontsize=10)
-        ax.set_ylim(0.24, 0.52)
+        ax.set_ylim(0.48, 0.80)
     handles = [Line2D([], [], color=BLACK, lw=1.4, label=r"noiseless, $\epsilon=0.05$"),
                Line2D([], [], ls="", marker="x", ms=6, mew=1.6, color=SAME_STEP_COLOR, label="noiseless, same Trotter steps")]
     for key, name in (("direct", "without"), ("knitted", "with")):

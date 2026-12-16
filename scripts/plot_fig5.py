@@ -14,8 +14,10 @@ import numpy as np
 from scipy.optimize import curve_fit
 
 try:
+    from .nf_convention import to_paper
     from .paper_figure_style import BLUE, FIGSIZE, GREEN, ORANGE, SERIES_MARKERS, add_parameter_box, apply_paper_style, finish_axes
 except ImportError:  # Direct execution: python scripts/plot_fig5.py
+    from nf_convention import to_paper
     from paper_figure_style import BLUE, FIGSIZE, GREEN, ORANGE, SERIES_MARKERS, add_parameter_box, apply_paper_style, finish_axes
 
 
@@ -29,7 +31,7 @@ def damped_cosine(t, amplitude, damping, frequency, offset, slope):
 
 
 def load_series(data_dir: Path, stem: str) -> tuple[np.ndarray, np.ndarray]:
-    values = np.asarray(np.load(data_dir / f"ferm_num_{stem}.npy"), dtype=float)
+    values = to_paper(np.load(data_dir / f"ferm_num_{stem}.npy"))
     errors = np.asarray(np.load(data_dir / f"bs_error_{stem}.npy"), dtype=float)
     if values.shape != (33,) or errors.shape != values.shape:
         raise ValueError(f"{stem} must contain 33 values and 33 errors")
@@ -98,6 +100,7 @@ def make_figure(data_dir: Path, output: Path) -> None:
         xlabel=r"$t$",
         ylabel=r"$\langle N_f\rangle$",
     )
+    ax.set_ylim(0.485, 0.80)
     add_parameter_box(ax, r"$\epsilon=0.05$")
     ax.legend(ncol=3)
     fig.tight_layout()

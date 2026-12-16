@@ -27,6 +27,7 @@ from plot_zne_scales import MARKERS, SAME_STEP_COLOR, SHADES, ZNE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = (("direct", "without knitting"), ("knitted", "with knitting"))
+from nf_convention import to_paper  # noqa: E402
 
 
 def main():
@@ -35,21 +36,21 @@ def main():
     SY = json.load(open(ROOT / "data/zne_systematics.json"))
     low = json.load(open(ROOT / "scripts/zne_review/lowscale_direct.json"))      # un-knitted, scales 0.25-2
     t = np.array(z["t"]); x = np.array(z["scales"])
-    same = np.load(ROOT / "mass_scan_plot_data/ferm_num_m1p125_trot.npy")[1:9]
+    same = to_paper(np.load(ROOT / "mass_scan_plot_data/ferm_num_m1p125_trot.npy")[1:9])
     cols = [i for i, ti in enumerate(t) if ti > 0.9]
     apply_paper_style()
     fig, axes = plt.subplots(2, len(cols), figsize=(7.2, 4.4), sharex=True, sharey="col")
     dense = np.linspace(0, 2.05, 100)
     for r, (key, name) in enumerate(ROWS):
-        y = np.array([e[key] for e in (L["scale1"], L["scale1.5"], L["scale2"])]).T
+        y = to_paper(np.array([e[key] for e in (L["scale1"], L["scale1.5"], L["scale2"])]).T)
         s = np.array([e[key + "_err"] for e in (L["scale1"], L["scale1.5"], L["scale2"])]).T
-        yl, sl = np.array(L["L3"][key]), np.array(L["L3"][key + "_err"])
+        yl, sl = to_paper(L["L3"][key]), np.array(L["L3"][key + "_err"])
         for c, i in enumerate(cols):
             ax = axes[r, c]
             b, a = np.polyfit(x, y[i], 1)
             ax.plot(dense, a + b * dense, color=ZNE[key], lw=1.1, zorder=2)
             if key == "direct":       # held out: measured at lower noise, not used in the fit
-                lx = np.array(low["scales"][:3]); ly = np.array(low["y"])[i, :3]
+                lx = np.array(low["scales"][:3]); ly = to_paper(np.array(low["y"])[i, :3])
                 ax.plot(lx, ly, "o", ms=4.5, mfc="white", mec=ZNE[key], mew=1.0, zorder=3)
             for ci in range(3):
                 ax.errorbar(x[ci], y[i, ci], yerr=s[i, ci], fmt=MARKERS[ci], ms=5, color=SHADES[key][ci],
@@ -67,9 +68,9 @@ def main():
                 ax.set_xlabel("noise scale")
             if c == 0:
                 ax.set_ylabel(f"{name}\n" + r"$\langle N_f\rangle$", fontsize=9)
-    for c, i in enumerate(cols):            # make room below for the outer error bars
-        low = min(np.array(L["L3"][k])[i] - np.hypot(np.array(L["L3"][k + "_err"])[i], SY[k]["sys_model"][i]) for k in ("direct", "knitted"))
-        lo, hi = axes[0, c].get_ylim(); axes[0, c].set_ylim(min(lo, low - 0.004), hi)
+    for c, i in enumerate(cols):            # make room above for the outer error bars
+        high = max(to_paper(L["L3"][k])[i] + np.hypot(np.array(L["L3"][k + "_err"])[i], SY[k]["sys_model"][i]) for k in ("direct", "knitted"))
+        lo, hi = axes[0, c].get_ylim(); axes[0, c].set_ylim(lo, max(hi, high + 0.004))
     handles = [Line2D([], [], color=BLACK, lw=1.1, label="least-squares line through scales 1, 1.5, 2"),
                Line2D([], [], ls="", marker="*", ms=9, color="#777777", mec=BLACK, mew=0.5, label="extrapolated to zero noise"),
                Line2D([], [], ls="", marker="o", ms=5, mfc="white", mec="#777777", mew=1.0, label="scales 0.25, 0.5, 0.75 (not fitted)"),

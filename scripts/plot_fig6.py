@@ -14,8 +14,10 @@ import numpy as np
 from scipy.optimize import curve_fit
 
 try:
+    from .nf_convention import to_paper
     from .paper_figure_style import BLUE, FIGSIZE, ORANGE, SERIES_MARKERS, add_parameter_box, add_trotter_regions, apply_paper_style, finish_axes
 except ImportError:  # Direct execution: python scripts/plot_fig6.py
+    from nf_convention import to_paper
     from paper_figure_style import BLUE, FIGSIZE, ORANGE, SERIES_MARKERS, add_parameter_box, add_trotter_regions, apply_paper_style, finish_axes
 
 
@@ -53,9 +55,9 @@ def make_figure(data_dir: Path, output: Path) -> None:
     apply_paper_style(large_text=True)
     t = np.linspace(0.0, 1.6, 9)
     dense_t = np.linspace(t[0], t[-1], 400)
-    fixed = load_array(data_dir, "ferm_num_m1p125_e0p005", 9)
+    fixed = to_paper(load_array(data_dir, "ferm_num_m1p125_e0p005", 9))
     fixed_error = load_array(data_dir, "bs_error_m1p125_e0p005", 9)
-    variable = load_array(data_dir, "ferm_num_m1p125_trot", 9)
+    variable = to_paper(load_array(data_dir, "ferm_num_m1p125_trot", 9))
     variable_error = load_array(data_dir, "bs_error_m1p125_trot", 9)
     if np.any(fixed_error <= 0) or np.any(variable_error <= 0):
         raise ValueError("Figure 6 uncertainties must be positive")
@@ -99,8 +101,8 @@ def make_figure(data_dir: Path, output: Path) -> None:
     )
     # y range follows the data (the post-2026-10-26 state swings over ~0.15).
     add_trotter_regions(ax, label_y=0.98)
-    add_parameter_box(ax, r"$m_0=1.125$", y=0.87)
-    ax.legend(loc="lower left")
+    add_parameter_box(ax, r"$m_0=1.125$", y=0.36)
+    ax.legend(loc="lower right")
     fig.tight_layout()
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output)
