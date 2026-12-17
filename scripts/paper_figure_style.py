@@ -74,6 +74,7 @@ def add_trotter_regions(
     ylim: tuple[float, float] | None = None,
     label_y: float = 0.95,
     left: float = -0.10,
+    fontsize: float | None = None,
 ) -> None:
     """Mark and label the zero-, one-, and two-step time regions."""
     _, right = ax.get_xlim()
@@ -106,6 +107,7 @@ def add_trotter_regions(
             transform=ax.get_xaxis_transform(),
             ha="center",
             va="top",
+            fontsize=fontsize,
         )
 
 

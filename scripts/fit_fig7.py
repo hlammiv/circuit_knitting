@@ -523,6 +523,8 @@ def make_figure(
     same_step_reference: Path | None = None,
     show_fits: bool = True,
     panel_label: str | None = None,
+    figsize: tuple[float, float] = FIGSIZE,
+    legend_above: bool = False,
 ) -> None:
     apply_paper_style()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -535,7 +537,7 @@ def make_figure(
         "no_knit": f"noisy_no_knit_trotter_evolution{no_knit_suffix}.pkl",
         "knitted": f"noisy_knitted_trotter_evolution{knitted_suffix}.pkl",
     }
-    fig, ax = plt.subplots(figsize=FIGSIZE)
+    fig, ax = plt.subplots(figsize=figsize)
     ax.plot(
         t,
         data["exact"],
@@ -599,8 +601,12 @@ def make_figure(
         ylabel=r"$\langle N_f\rangle$",
     )
     # y range follows the data (the post-2026-10-26 state swings over ~0.15).
-    add_trotter_regions(ax, left=-0.10)
-    ax.legend(ncol=2, fontsize=8, loc="lower right")
+    add_trotter_regions(ax, left=-0.10, fontsize=8 if legend_above else None)
+    if legend_above:
+        ax.legend(ncol=2, fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 1.0),
+                  frameon=False, columnspacing=1.0, handletextpad=0.4)
+    else:
+        ax.legend(ncol=2, fontsize=8, loc="lower right")
     if panel_label:
         ax.set_title(panel_label, fontsize=11)
     if not show_fits:
@@ -864,6 +870,12 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_NOFIT_FIGURE,
         help="the paper's Fig. 7: the same data without fit curves",
     )
+    parser.add_argument(
+        "--column-figure",
+        type=Path,
+        default=None,
+        help="also write the no-fit figure at single-column width (3.4 in) to this path",
+    )
     parser.add_argument("--json", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--tex", type=Path, default=DEFAULT_TEX)
     parser.add_argument("--data-table", type=Path, default=DEFAULT_DATA_TEX)
@@ -929,6 +941,10 @@ def main() -> None:
         make_figure(data, args.data_dir, summary, internals, args.figure, args.layout, args.same_step_reference)
         make_figure(data, args.data_dir, summary, internals, args.nofit_figure, args.layout,
                     args.same_step_reference, show_fits=False)
+        if args.column_figure is not None:
+            make_figure(data, args.data_dir, summary, internals, args.column_figure, args.layout,
+                        args.same_step_reference, show_fits=False, figsize=(3.4, 2.9),
+                        legend_above=True)
         return
     if args.report_only:
         summary = json.loads(args.json.read_text())
