@@ -3,6 +3,16 @@
 \begin{table}[t!]
 \centering
 \small
+\caption{Circuit sizes of the Trotter evolution steps of Sec.~\ref{sec:trotterization}.
+At each time point, \new{the} $10$ unknitted circuits and \new{the $6^{k}$} knitted subcircuits
+are transpiled at optimization level three with the twelve circuit qubits pinned to the same
+straight line of \texttt{FakeWashingtonV2}.  The unknitted circuits use $10$ independent
+transpilation seeds\new{; the $6^{k}$ knitted subcircuits share one transpilation seed, which is
+also the same for all $10$ knitted runs, so each subcircuit is compiled once}.  \new{The
+$N_{\rm CNOT}$ columns give the range of compiled CNOT counts at each Trotter step.  Here} $k$
+counts only the CNOTs replaced by cuts\new{,} and the $t=0$ circuit contains only the two
+state-preparation CNOTs.}
+\label{tab:fig7-data}
 \begin{tabular}{c|c|c|c|c|c}\hline\hline
 \multirow{2}{*}{$t$} & \multirow{2}{*}{$N_t$} & \multirow{2}{*}{$k$}
 & terms
@@ -19,16 +29,4 @@ $1.4$ &  &  &  &  &  \\
 $1.6$ &  &  &  &  &  \\
 \hline\hline
 \end{tabular}
-\caption{Circuit sizes of the Trotter evolution steps of Sec.~\ref{sec:trotterization}.
-At each time point, \new{the} $10$ unknitted circuits and \new{the $6^{k}$} knitted subcircuits
-are transpiled at optimization level three with the twelve circuit qubits pinned to the same
-straight line of \texttt{FakeWashingtonV2}.  The unknitted circuits use $10$ independent
-transpilation seeds\new{; the $6^{k}$ knitted subcircuits share one transpilation seed, which is
-also the same for all $10$ knitted runs, so each subcircuit is compiled once}.  \new{The
-$N_{\rm CNOT}$ columns give the range of compiled CNOT counts at each Trotter step.  Here} $k$
-counts only the CNOTs replaced by cuts in the logical circuits, not the CNOTs in the transpiled
-circuits, \new{and} the $t=0$ circuit contains only the two state-preparation CNOTs.  \new{The shot
-counts are given in Sec.~\ref{sec:noisy_simulation} and the values of $\langle N_f\rangle$ in
-Table~\ref{tab:fig7-values}.}}
-\label{tab:fig7-data}
 \end{table}

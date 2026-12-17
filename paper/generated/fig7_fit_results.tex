@@ -3,6 +3,8 @@
 \begin{table}[t!]
 \centering
 \small
+\caption{\new{Values of $\langle N_f\rangle$ plotted in Fig.~\ref{fig:knitting-time-evolution}. The noiseless column uses the same Trotter steps as the noisy runs. Uncertainties are the one-standard-deviation resampling uncertainties used in the figure.}}
+\label{tab:fig7-values}
 \new{\begin{tabular}{cccc}\hline\hline
 & noiseless, & \multicolumn{2}{c}{noisy} \\ \cline{3-4}
 $t$ & same steps & no knit & knit \\ \hline
@@ -17,21 +19,19 @@ $1.4$ & $0.7138(4)$ & $0.603(8)$ & $0.641(11)$ \\
 $1.6$ & $0.7018(4)$ & $0.597(6)$ & $0.633(9)$ \\
 \hline\hline
 \end{tabular}}
-\caption{\new{Values of $\langle N_f\rangle$ plotted in Fig.~\ref{fig:knitting-time-evolution}. The noiseless column uses the same Trotter steps as the noisy runs. Uncertainties are the one-standard-deviation resampling uncertainties used in the figure.}}
-\label{tab:fig7-values}
 \end{table}
 
 \begin{table}[t!]
 \centering
 \small
+\caption{Weighted truncated cosine fits to the same nine time points shown in Fig.~\ref{fig:knitting-time-evolution}. \new{The noiseless row is the fixed-step evolution with $\epsilon=0.05$; no knit and knit are the noisy series.} Here $A$, $C$, and $D$ are the amplitude, frequency, and offset in Eq.~\eqref{eq:trunc_fit}. Each entry gives the bootstrap median and central 68\% parametric-bootstrap interval.}
+\label{tab:fig7-fits}
 \begin{tabular}{lcccc}\hline\hline
 data & $A$ & $C$ & $D$ & $\chi^2/\mathrm{dof}$ \\ \hline
 \new{noiseless} & $-0.1068^{+0.0003}_{-0.0003}$ & $1.837^{+0.005}_{-0.006}$ & $0.6087^{+0.0004}_{-0.0004}$ & 25.03/6 \\
 \new{no knit} & $-0.055^{+0.003}_{-0.003}$ & $2.86^{+0.06}_{-0.06}$ & $0.5715^{+0.0019}_{-0.0019}$ & 60.65/6 \\
 \new{knit} & $-0.068^{+0.003}_{-0.003}$ & $2.51^{+0.07}_{-0.08}$ & $0.579^{+0.003}_{-0.002}$ & 22.89/6 \\ \hline\hline
 \end{tabular}
-\caption{Weighted truncated cosine fits to the same nine time points shown in Fig.~\ref{fig:knitting-time-evolution}. \new{The noiseless row is the fixed-step evolution with $\epsilon=0.05$; no knit and knit are the noisy series.} Here $A$, $C$, and $D$ are the amplitude, frequency, and offset in Eq.~\eqref{eq:trunc_fit}. Each entry gives the bootstrap median and central 68\% parametric-bootstrap interval.}
-\label{tab:fig7-fits}
 \end{table}
 
 The fitted frequency difference (knitted minus unknitted) is

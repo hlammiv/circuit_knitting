@@ -91,7 +91,8 @@ def test_data_table_records_knitting_costs(tmp_path) -> None:
     assert r"\multirow{4}{*}{36}" in table
     assert r"\multirow{4}{*}{1{,}296}" in table
     assert "share one transpilation seed" in table
-    assert r"Table~\ref{tab:fig7-values}" in table
+    assert r"Table~\ref{tab:fig7-values}" not in table
+    assert table.index(r"\caption") < table.index(r"\begin{tabular}")
     assert r"\begin{table}[t!]" in table
     assert r"\langle N_f\rangle" not in table.split(r"\caption")[0]
     assert r"$0.500(6)$" not in table
