@@ -759,9 +759,6 @@ def write_tex(
         + NEW_FALLBACK + "\n"
         + values_table
         + fits_table
-        + "\nThe fitted frequency difference (knitted minus unknitted) is\n"
-        f"$\\Delta C={delta_median:.3f}^{{+{delta_high - delta_median:.3f}}}_{{-{delta_median - delta_low:.3f}}}$\n"
-        "(68\\% parametric-bootstrap interval).\n"
     )
     output.write_text(content)
 
